@@ -6,7 +6,7 @@ var options = {
   "port": null,
   "path": "/v5/mail/send",
   "headers": {
-    "api_key": "f07afebd4480a49aa9f7a7a40606a3a8",
+    "api_key": process.env.EMAIL_API_KEY,
     "content-type": "application/json"
   }
 };
