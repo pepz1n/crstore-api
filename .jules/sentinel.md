@@ -1,4 +1,4 @@
-## 2024-05-24 - Removed Hardcoded Secrets
-**Vulnerability:** Hardcoded API key in `forget.js` and `src/utils/email.js`, database passwords leaked in checked-in `.env`, and user activity logged into checked-in `access.log`.
-**Learning:** It is extremely common for developers to forget removing sensitive constants or to neglect the `.gitignore` file when committing initial logic for external services or logging.
-**Prevention:** Always use environment variables for sensitive API keys, add `.env` and log files to `.gitignore` prior to commit, and distribute a `.env.example` instead.
+## 2024-05-18 - [CRITICAL] Authentication Bypass via `jwt.decode`
+**Vulnerability:** The application was using `jwt.decode` across all authentication and authorization utility files instead of `jwt.verify`. This parses the base64-encoded token but fails to cryptographically verify the signature, allowing any user to trivially spoof the `userId` and `role` claims to gain admin privileges or act as other users.
+**Learning:** Developers confused parsing token content (`jwt.decode`) with verifying token authenticity (`jwt.verify`), leading to a complete breakdown of the application's security model.
+**Prevention:** Always use `jwt.verify(token, secret)` and handle the `TokenExpiredError` and `JsonWebTokenError` correctly in a `try...catch` block. Never trust client-provided JWTs without checking their signature.
