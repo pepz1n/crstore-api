@@ -17,7 +17,15 @@ export default async (req, res, next) => {
     }
 
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+    let decodedToken;
+    try {
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return res.status(200).send({
+        type: 'unauthorized',
+        message: 'Sua sessão é inválida ou expirou! Faça login novamente'
+      })
+    }
     
     if (!decodedToken) {
       return res.status(200).send({
