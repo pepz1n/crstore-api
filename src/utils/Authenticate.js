@@ -13,23 +13,29 @@ export default async (req, res, next) => {
     }
 
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
-    
-    if (!decodedToken) {
+    // Security Fix: Use jwt.verify instead of jwt.decode to validate signature
+    let decodedToken;
+    try {
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (e) {
+      if (e.name === 'TokenExpiredError') {
+        return res.status(200).send({
+          type: 'error',
+          message: 'Sua sessão expirou! Faça login novamente'
+        })
+      }
       return res.status(200).send({
         type: 'error',
         message: 'Você não tem permissão para acessar esse recurso!'
       })
     }
 
-    if (decodedToken.exp < (Date.now() / 1000)) {
+    if (!decodedToken) {
       return res.status(200).send({
         type: 'error',
-        message: 'Sua sessão expirou! Faça login novamente'
+        message: 'Você não tem permissão para acessar esse recurso!'
       })
     }
-
-    
 
     const user = await User.findOne({
       where: {
