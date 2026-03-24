@@ -109,7 +109,8 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    // 🛡️ Sentinel: Removed 'role' from input extraction to prevent mass assignment/privilege escalation.
+    let { username, name, phone, password, cpf, email } = data;
 
     let userExists = await User.findOne({
       where: {
@@ -131,7 +132,6 @@ const register = async (data, res) => {
       name,
       phone,
       passwordHash,
-      role,
       cpf,
       email
     });
@@ -167,12 +167,17 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
+
+    // 🛡️ Sentinel: Blocklist to prevent updating sensitive fields via mass assignment.
+    const protectedFields = ['id', 'role', 'passwordHash', 'token', 'cart', 'createdAt', 'updatedAt'];
     Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+      if (!protectedFields.includes(datas)) {
+        response[datas] = data[datas];
+        if (datas == "username") {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
     await response.save()
