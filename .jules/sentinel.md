@@ -1,4 +1,4 @@
-## 2024-05-24 - Removed Hardcoded Secrets
-**Vulnerability:** Hardcoded API key in `forget.js` and `src/utils/email.js`, database passwords leaked in checked-in `.env`, and user activity logged into checked-in `access.log`.
-**Learning:** It is extremely common for developers to forget removing sensitive constants or to neglect the `.gitignore` file when committing initial logic for external services or logging.
-**Prevention:** Always use environment variables for sensitive API keys, add `.env` and log files to `.gitignore` prior to commit, and distribute a `.env.example` instead.
+## 2024-05-24 - Unauthenticated JWT decoding using `jwt.decode`
+**Vulnerability:** Several utility functions (`src/utils/Authenticate.js`, `src/utils/adminValidator.js`, `src/utils/deliverValidator.js`, `src/utils/getUserByToken.js`, `src/utils/verifytoken.js`) use `jwt.decode()` which just decodes the payload without validating the token signature. An attacker can craft their own JWT token with an admin role, and it will be accepted as valid.
+**Learning:** `jwt.decode` should never be used for authenticating users or checking permissions. It simply Base64 decodes the payload. The token MUST be verified using `jwt.verify(token, process.env.TOKEN_KEY)` to ensure it was actually signed by our server and hasn't been tampered with.
+**Prevention:** Replace all `jwt.decode()` calls with `jwt.verify()`.
