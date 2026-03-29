@@ -17,7 +17,18 @@ export default async (req, res, next) => {
     }
 
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+
+    // Sentinel: Use jwt.verify to ensure token signature is valid,
+    // not just decoded. jwt.decode allows attackers to forge tokens.
+    let decodedToken;
+    try {
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return res.status(200).send({
+        type: 'unauthorized',
+        message: 'Token inválido ou expirado'
+      })
+    }
     
     if (!decodedToken) {
       return res.status(200).send({
