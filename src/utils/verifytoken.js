@@ -17,7 +17,15 @@ export default async (req, res, next) => {
     }
 
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+    let decodedToken;
+    try {
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return res.status(200).send({
+        type: 'unauthorized',
+        message: 'Você não tem permissão para acessar esse recurso!'
+      })
+    }
     
     if (!decodedToken) {
       return res.status(200).send({
