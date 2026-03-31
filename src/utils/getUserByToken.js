@@ -9,7 +9,8 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+    // SECURITY: Use jwt.verify to validate token signature, not just decode it
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
     
     if (!decodedToken) {
       return null;
