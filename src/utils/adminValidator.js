@@ -4,7 +4,18 @@ export default async (req, res, next) =>{
   try {
     const authorization = req.headers.authorization
     const token = authorization.split(' ')[1] || null
-    const decodedToken = jwt.decode(token);
+    let decodedToken;
+
+    // Security Fix: Always use jwt.verify to validate the token signature instead of jwt.decode,
+    // which allows bypass. We catch specific JWT errors to maintain the same user experience.
+    try {
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return res.status(200).send({
+        type: 'warning',
+        message: 'Você não tem permissão para acessar essa página!'
+      });
+    }
 
     if(decodedToken.role != "admin"){
       return res.status(200).send({
