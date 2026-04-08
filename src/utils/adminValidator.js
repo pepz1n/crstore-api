@@ -4,7 +4,17 @@ export default async (req, res, next) =>{
   try {
     const authorization = req.headers.authorization
     const token = authorization.split(' ')[1] || null
-    const decodedToken = jwt.decode(token);
+
+    let decodedToken;
+    try {
+      // 🛡️ Sentinel: Verifying JWT signature to prevent forged tokens
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Token inválido ou expirado!'
+      });
+    }
 
     if(decodedToken.role != "admin"){
       return res.status(200).send({
