@@ -16,7 +16,13 @@ const accessLogStream = fs.createWriteStream(
 
 const corsOptions = {
   origin: function (origin, callback) {
-    callback(null, true)
+    // SECURITY FIX: Restrict CORS origin to prevent unauthorized cross-origin requests
+    const allowedOrigin = process.env.CORS_ORIGIN || false;
+    if (!origin || origin === allowedOrigin) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
   },
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
   credentials: true
@@ -24,8 +30,9 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(morgan('combined', { stream: accessLogStream }));
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+// SECURITY FIX: Reduce payload limit from 50mb to 1mb to prevent DoS attacks
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 routes(app);
 app.use((req, res) => {
