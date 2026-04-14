@@ -4,7 +4,9 @@ export default async (req, res, next) =>{
   try {
     const authorization = req.headers.authorization
     const token = authorization.split(' ')[1] || null
-    const decodedToken = jwt.decode(token);
+
+    // 🛡️ Sentinel: Ensure token signature is valid, outer catch handles exceptions
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
 
     if(decodedToken.role != "admin" && decodedToken.role != "deliver"){
       return res.status(200).send({
