@@ -9,11 +9,10 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
     
-    if (!decodedToken) {
-      return null;
-    }
+    // 🛡️ Sentinel: Using jwt.verify to ensure token hasn't been tampered with.
+    // The outer try-catch will handle JsonWebTokenError or TokenExpiredError
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
   
     let user = await User.findOne({
       where: {
