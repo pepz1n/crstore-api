@@ -23,7 +23,8 @@ async function send(req, res){
         message: "Account not found!"
       })
     }
-    let resetToken = crypto.randomBytes(2).toString("hex");
+    // Security Fix: Generate a secure 32-byte password reset token instead of a weak 2-byte token to prevent token guessing/brute-forcing.
+    let resetToken = crypto.randomBytes(32).toString("hex");
     console.log(resetToken);
     // let account = nodemailer.createTransport({
     //   host: "smtp.netcorecloud.net",
