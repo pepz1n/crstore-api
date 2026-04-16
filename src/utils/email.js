@@ -102,8 +102,9 @@ const receiveCode = async (req, res) =>{
     console.log(code)
     console.log(response.recuperation)
     if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+      // Security fix: Do not nullify recuperation token here, it is needed for updatePassword validation
+      // response.recuperation = null
+      // await response.save()
       return res.status(200).send({
         type:"success"
       })
@@ -123,7 +124,7 @@ const receiveCode = async (req, res) =>{
 const updatePassword = async(req, res) =>{
   try {
    
-    let {newPassword, email} = req.body
+    let {newPassword, email, code} = req.body
     
     
     let user = await User.findOne({
@@ -131,11 +132,27 @@ const updatePassword = async(req, res) =>{
         email: email
       }
     })
+
+    if(!user) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Account not found!'
+      });
+    }
+
+    // Security fix: Ensure the code matches the recuperation token to prevent password reset bypass
+    if (!code || user.recuperation !== code) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Código de recuperação inválido'
+      });
+    }
     
     // console.log(user);
     console.log(user);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
     user.token = null
+    user.recuperation = null // Security fix: clear reset token after use
     await user.save()
 
     return res.status(200).send({
