@@ -4,7 +4,8 @@ export default async (req, res, next) =>{
   try {
     const authorization = req.headers.authorization
     const token = authorization.split(' ')[1] || null
-    const decodedToken = jwt.decode(token);
+    // Sentinel: Use jwt.verify instead of jwt.decode to prevent forged tokens
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
 
     if(decodedToken.role != "admin"){
       return res.status(200).send({
