@@ -9,11 +9,8 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
-    
-    if (!decodedToken) {
-      return null;
-    }
+    // Sentinel: Fix authentication bypass by verifying the token signature
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
   
     let user = await User.findOne({
       where: {
