@@ -9,7 +9,10 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+
+    // SECURITY: Replaced jwt.decode with jwt.verify to ensure cryptographic signature validation.
+    // The wrapping try...catch inherently handles JsonWebTokenError and TokenExpiredError.
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
     
     if (!decodedToken) {
       return null;

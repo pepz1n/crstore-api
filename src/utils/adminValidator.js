@@ -4,7 +4,9 @@ export default async (req, res, next) =>{
   try {
     const authorization = req.headers.authorization
     const token = authorization.split(' ')[1] || null
-    const decodedToken = jwt.decode(token);
+
+    // SECURITY: Replaced jwt.decode with jwt.verify to ensure cryptographic signature validation
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
 
     if(decodedToken.role != "admin"){
       return res.status(200).send({
@@ -15,10 +17,11 @@ export default async (req, res, next) =>{
     
     next()
   } catch (error) {
+    // SECURITY: Stop leaking detailed error messages to the client response
     return res.status(200).send({
       type: 'error',
       message: 'Ops! ocorreu um erro',
-      data: error.message
+      data: 'Erro de autenticação'
     })
   }
 }

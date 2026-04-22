@@ -13,23 +13,25 @@ export default async (req, res, next) => {
     }
 
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
     
-    if (!decodedToken) {
+    // SECURITY: Replaced jwt.decode with jwt.verify to ensure cryptographic signature validation
+    let decodedToken;
+    try {
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      if (err.name === 'TokenExpiredError') {
+        return res.status(200).send({
+          type: 'error',
+          message: 'Sua sessão expirou! Faça login novamente'
+        });
+      }
       return res.status(200).send({
         type: 'error',
         message: 'Você não tem permissão para acessar esse recurso!'
-      })
+      });
     }
 
-    if (decodedToken.exp < (Date.now() / 1000)) {
-      return res.status(200).send({
-        type: 'error',
-        message: 'Sua sessão expirou! Faça login novamente'
-      })
-    }
-
-    
+    // jwt.verify automatically checks the 'exp' claim, so manual expiration check is removed
 
     const user = await User.findOne({
       where: {
