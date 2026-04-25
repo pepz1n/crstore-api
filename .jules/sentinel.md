@@ -1,4 +1,9 @@
-## 2024-05-24 - Removed Hardcoded Secrets
-**Vulnerability:** Hardcoded API key in `forget.js` and `src/utils/email.js`, database passwords leaked in checked-in `.env`, and user activity logged into checked-in `access.log`.
-**Learning:** It is extremely common for developers to forget removing sensitive constants or to neglect the `.gitignore` file when committing initial logic for external services or logging.
-**Prevention:** Always use environment variables for sensitive API keys, add `.env` and log files to `.gitignore` prior to commit, and distribute a `.env.example` instead.
+## 2024-05-24 - JWT Authentication Bypass Vulnerability
+**Vulnerability:** Critical authentication bypass across all middleware (`adminValidator`, `deliverValidator`, `Authenticate`, `verifytoken`, `getUserByToken`). The application was using `jwt.decode` which simply decodes the base64 payload without verifying the cryptographic signature. This allowed any attacker to forge a token with elevated privileges (e.g., `{"role": "admin"}`) and access protected endpoints.
+**Learning:** `jwt.decode` must NEVER be used for authorization checks because it lacks signature verification. The API returns `{ type: 'expired' }` when a token expires, so we had to explicitly check `err.name === 'TokenExpiredError'` inside the `jwt.verify` `catch` block to preserve frontend compatibility without failing open.
+**Prevention:** Always use `jwt.verify(token, process.env.TOKEN_KEY)` to ensure the token was signed by our server and hasn't been tampered with. Wrap `jwt.verify` in a `try...catch` block to safely handle signature invalidation and expiration exceptions.
+
+## 2024-05-24 - Unhandled Exception Risk with jwt.verify
+**Vulnerability:** Replacing `jwt.decode` with `jwt.verify` can introduce Denial of Service (DoS) risks if the exception is not properly caught, because `jwt.verify` throws errors (e.g., `JsonWebTokenError`, `TokenExpiredError`) while `jwt.decode` returns `null`.
+**Learning:** Security fixes must ensure they do not introduce new availability risks. Although `getUserByToken.js` had an outer `try...catch` block that inherently handles the `jwt.verify` exception by safely returning `null`, code reviews may flag it as a local error handling omission if the context isn't fully understood.
+**Prevention:** Always ensure `jwt.verify` is within an explicit or outer `try...catch` block.
