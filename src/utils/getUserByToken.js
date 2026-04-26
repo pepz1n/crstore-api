@@ -9,12 +9,8 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+    const decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
     
-    if (!decodedToken) {
-      return null;
-    }
-  
     let user = await User.findOne({
       where: {
         id: decodedToken.userId
