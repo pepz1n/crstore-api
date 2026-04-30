@@ -83,9 +83,10 @@ async function send(req, res){
       type: 'success',
     })
   } catch (error) {
+    // Sentinel: Fail securely
     return res.status(200).send({
       type: 'error',
-      data: error.message
+      message: 'An error occurred'
     })
   }
 }
@@ -113,9 +114,10 @@ const receiveCode = async (req, res) =>{
       })
     }
   } catch (error) {
+    // Sentinel: Fail securely
     return res.status(200).send({
       type: 'error',
-      data: error.message
+      message: 'An error occurred'
     })
   }
 }
@@ -144,10 +146,10 @@ const updatePassword = async(req, res) =>{
     });
 
   }catch (error) {
+    // Sentinel: Fail securely
     return res.status(200).send({
       type: 'error',
-      message: 'Ops! Ocorreu um erro!',
-      data: error
+      message: 'Ops! Ocorreu um erro!'
     });
   }
 }
