@@ -1,4 +1,4 @@
-## 2024-05-24 - Removed Hardcoded Secrets
-**Vulnerability:** Hardcoded API key in `forget.js` and `src/utils/email.js`, database passwords leaked in checked-in `.env`, and user activity logged into checked-in `access.log`.
-**Learning:** It is extremely common for developers to forget removing sensitive constants or to neglect the `.gitignore` file when committing initial logic for external services or logging.
-**Prevention:** Always use environment variables for sensitive API keys, add `.env` and log files to `.gitignore` prior to commit, and distribute a `.env.example` instead.
+## 2025-02-21 - Critical Authentication Bypass due to Unverified JWT
+ **Vulnerability:** Role-based middlewares `adminValidator` and `deliverValidator` used `jwt.decode()` instead of `jwt.verify()` to extract roles for authorization, meaning token signatures were not verified. Attackers could forge JWTs with arbitrary roles.
+ **Learning:** In this codebase, it's crucial to differentiate between token inspection (`jwt.decode`) and cryptographic validation (`jwt.verify`). Using decode for authorization is a catastrophic failure. Also noted that fixing this required handling the `TokenExpiredError` explicitly in the catch block to maintain expected API response formats, and we improved error handling by not leaking `error.message`.
+ **Prevention:** Always use `jwt.verify(token, process.env.TOKEN_KEY)` for authorization boundaries. Never trust `jwt.decode()` payload for access control decisions. Ensure proper catch blocks are in place to handle token verification exceptions securely without leaking internal errors.
