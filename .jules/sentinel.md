@@ -2,3 +2,7 @@
 **Vulnerability:** Hardcoded API key in `forget.js` and `src/utils/email.js`, database passwords leaked in checked-in `.env`, and user activity logged into checked-in `access.log`.
 **Learning:** It is extremely common for developers to forget removing sensitive constants or to neglect the `.gitignore` file when committing initial logic for external services or logging.
 **Prevention:** Always use environment variables for sensitive API keys, add `.env` and log files to `.gitignore` prior to commit, and distribute a `.env.example` instead.
+## 2024-05-24 - Critical Authentication Bypass using jwt.decode
+**Vulnerability:** The application used `jwt.decode` instead of `jwt.verify` for validating tokens across all authentication and authorization middlewares. This meant that the token's cryptographic signature was completely ignored, allowing attackers to forge tokens and trivially bypass authentication by spoofing roles or user IDs. Furthermore, some catch blocks exposed raw error messages back to the client.
+**Learning:** In codebases where standard testing procedures are weak or lacking, severe misuses of authentication libraries (like decoding without verification) can go unnoticed. Also, developers might implement manual expiration checks unaware that verify methods handle this natively.
+**Prevention:** Always ensure `jwt.verify` is used with a strong server secret instead of `jwt.decode` for authorization purposes. Additionally, strictly review error responses from middlewares to avoid leaking stack traces or sensitive internal details to the client.
