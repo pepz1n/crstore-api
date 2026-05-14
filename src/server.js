@@ -14,10 +14,9 @@ const accessLogStream = fs.createWriteStream(
   { flags: 'a' }
 );
 
+// Security enhancement: Prevent arbitrary domains from making credentialed requests
 const corsOptions = {
-  origin: function (origin, callback) {
-    callback(null, true)
-  },
+  origin: process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : false,
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
   credentials: true
 };
