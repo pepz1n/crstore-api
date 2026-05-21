@@ -9,7 +9,13 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
+    let decodedToken;
+    try {
+      // 🛡️ Sentinel: Fixed JWT signature bypass vulnerability by replacing jwt.decode with jwt.verify
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return null;
+    }
     
     if (!decodedToken) {
       return null;
