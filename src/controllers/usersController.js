@@ -109,7 +109,9 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    // 🛡️ Sentinel: Removed 'role' from destructuring to prevent Mass Assignment/Privilege Escalation.
+    // Users should not be able to pass arbitrary roles (e.g., 'admin') during registration.
+    let { username, name, phone, password, cpf,email } = data;
 
     let userExists = await User.findOne({
       where: {
@@ -131,7 +133,7 @@ const register = async (data, res) => {
       name,
       phone,
       passwordHash,
-      role,
+      role: 'customer', // 🛡️ Sentinel: Hardcoded to 'customer' to enforce least privilege
       cpf,
       email
     });
