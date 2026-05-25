@@ -167,15 +167,21 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
+
+    // SECURITY FIX: Prevent Mass Assignment by allowing only specific fields
+    const allowedFields = ['username', 'name', 'phone', 'cpf', 'email'];
+
     Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+      if (allowedFields.includes(datas)) {
+        response[datas] = data[datas];
+        if (datas == "username") {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
-    await response.save()
+    await response.save();
 
     return res.status(200).send({
       type: 'sucess', // sucess, error, warning, info
