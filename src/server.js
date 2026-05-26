@@ -15,9 +15,7 @@ const accessLogStream = fs.createWriteStream(
 );
 
 const corsOptions = {
-  origin: function (origin, callback) {
-    callback(null, true)
-  },
+  origin: process.env.ALLOWED_ORIGINS || false,
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
   credentials: true
 };
