@@ -109,7 +109,8 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    let { username, name, phone, password, cpf, email } = data;
+    let role = 'customer'; // Sentinel: Prevent Mass Assignment privilege escalation
 
     let userExists = await User.findOne({
       where: {
@@ -167,10 +168,15 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
-    Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+
+    // Sentinel: Prevent Mass Assignment by explicitly allowing safe fields
+    const allowedFields = ['username', 'name', 'phone', 'cpf', 'email'];
+    Object.keys(data).forEach(key => {
+      if (allowedFields.includes(key)) {
+        response[key] = data[key]
+        if (key == "username") {
+          usernameForget = true
+        }
       }
     })
     
