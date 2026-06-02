@@ -109,7 +109,7 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    let { username, name, phone, password, cpf,email } = data;
 
     let userExists = await User.findOne({
       where: {
@@ -126,12 +126,13 @@ const register = async (data, res) => {
 
     let passwordHash = await bcrypt.hash(password, 10);
 
+    // 🛡️ Sentinel: Prevent privilege escalation via mass assignment by hardcoding 'customer'
     let response = await User.create({
       username,
       name,
       phone,
       passwordHash,
-      role,
+      role: 'customer',
       cpf,
       email
     });
@@ -167,12 +168,16 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
-    Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+    // 🛡️ Sentinel: Prevent mass assignment by only updating allowed fields
+    const allowedFields = ['name', 'phone', 'cpf', 'email', 'username'];
+    allowedFields.forEach(field => {
+      if (data[field] !== undefined) {
+        response[field] = data[field];
+        if (field === "username") {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
     await response.save()
