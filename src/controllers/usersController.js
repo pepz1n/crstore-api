@@ -109,7 +109,9 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    // Security: Hardcode role to customer to prevent mass assignment / privilege escalation
+    let { username, name, phone, password, cpf, email } = data;
+    let role = 'customer';
 
     let userExists = await User.findOne({
       where: {
