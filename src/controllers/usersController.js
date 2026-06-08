@@ -126,12 +126,13 @@ const register = async (data, res) => {
 
     let passwordHash = await bcrypt.hash(password, 10);
 
+    // Security Fix: Hardcode role to 'customer' to prevent privilege escalation during registration
     let response = await User.create({
       username,
       name,
       phone,
       passwordHash,
-      role,
+      role: 'customer',
       cpf,
       email
     });
@@ -167,12 +168,16 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
+    // Security Fix: Prevent Mass Assignment by using a strict allowlist of updatable fields
+    const allowedFields = ['name', 'phone', 'cpf', 'email', 'username'];
     Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+      if (allowedFields.includes(datas)) {
+        response[datas] = data[datas];
+        if (datas == "username") {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
     await response.save()
