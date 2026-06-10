@@ -109,7 +109,8 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    // 🛡️ Sentinel: Removed role from destructured inputs to prevent privilege escalation
+    let { username, name, phone, password, cpf, email } = data;
 
     let userExists = await User.findOne({
       where: {
@@ -131,7 +132,8 @@ const register = async (data, res) => {
       name,
       phone,
       passwordHash,
-      role,
+      // 🛡️ Sentinel: Hardcoded role as 'customer' to prevent privilege escalation
+      role: 'customer',
       cpf,
       email
     });
@@ -167,10 +169,14 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
+    // 🛡️ Sentinel: Enforce strict allowlist to prevent mass assignment (e.g., role or passwordHash updates)
+    const allowedFields = ['username', 'name', 'phone', 'cpf', 'email'];
     Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+      if (allowedFields.includes(datas)) {
+        response[datas] = data[datas]
+        if (datas == "username") {
+          usernameForget = true
+        }
       }
     })
     
