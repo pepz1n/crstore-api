@@ -14,10 +14,10 @@ const accessLogStream = fs.createWriteStream(
   { flags: 'a' }
 );
 
+// 🛡️ Sentinel: Secure CORS configuration to prevent CSRF when using credentials: true.
+// Allowed origins must be explicitly defined via environment variables.
 const corsOptions = {
-  origin: function (origin, callback) {
-    callback(null, true)
-  },
+  origin: process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : false,
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
   credentials: true
 };
