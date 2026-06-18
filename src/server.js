@@ -15,9 +15,8 @@ const accessLogStream = fs.createWriteStream(
 );
 
 const corsOptions = {
-  origin: function (origin, callback) {
-    callback(null, true)
-  },
+  // 🛡️ Sentinel: Securely restrict allowed origins to prevent CSRF vulnerabilities
+  origin: process.env.ALLOWED_ORIGINS || false,
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
   credentials: true
 };
