@@ -101,9 +101,10 @@ const receiveCode = async (req, res) =>{
 
     console.log(code)
     console.log(response.recuperation)
-    if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+    if(code && response.recuperation && response.recuperation === code){
+      // Sentinel: We do not clear recuperation here. We leave it so updatePassword can verify it.
+      // response.recuperation = null
+      // await response.save()
       return res.status(200).send({
         type:"success"
       })
@@ -123,7 +124,8 @@ const receiveCode = async (req, res) =>{
 const updatePassword = async(req, res) =>{
   try {
    
-    let {newPassword, email} = req.body
+    // Sentinel: Require the reset code to be sent directly to the update endpoint
+    let {newPassword, email, code} = req.body
     
     
     let user = await User.findOne({
@@ -132,10 +134,19 @@ const updatePassword = async(req, res) =>{
       }
     })
     
+    // 🛡️ Sentinel: Check if the provided reset code matches the one in DB
+    if (!user || !code || !user.recuperation || user.recuperation !== code) {
+      return res.status(403).send({
+        type: 'error',
+        message: 'Acesso negado. Código de recuperação inválido.'
+      });
+    }
+
     // console.log(user);
     console.log(user);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
     user.token = null
+    user.recuperation = null // 🛡️ Sentinel: Reset the recuperation state
     await user.save()
 
     return res.status(200).send({
