@@ -9,9 +9,12 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
     
-    if (!decodedToken) {
+    let decodedToken;
+    try {
+      // 🛡️ Sentinel: Verify signature instead of just decoding
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
       return null;
     }
   
