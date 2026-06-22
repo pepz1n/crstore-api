@@ -15,9 +15,8 @@ const accessLogStream = fs.createWriteStream(
 );
 
 const corsOptions = {
-  origin: function (origin, callback) {
-    callback(null, true)
-  },
+  // Security: Prevent CSRF by restricting allowed origins instead of reflecting all origins when credentials are true.
+  origin: process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : false,
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
   credentials: true
 };
