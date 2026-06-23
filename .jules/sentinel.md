@@ -1,4 +1,4 @@
-## 2024-05-24 - Removed Hardcoded Secrets
-**Vulnerability:** Hardcoded API key in `forget.js` and `src/utils/email.js`, database passwords leaked in checked-in `.env`, and user activity logged into checked-in `access.log`.
-**Learning:** It is extremely common for developers to forget removing sensitive constants or to neglect the `.gitignore` file when committing initial logic for external services or logging.
-**Prevention:** Always use environment variables for sensitive API keys, add `.env` and log files to `.gitignore` prior to commit, and distribute a `.env.example` instead.
+## 2024-05-24 - Fix Broken Access Control in Password Reset
+**Vulnerability:** The password reset flow suffered from a Broken Access Control vulnerability. The `/update-password` endpoint did not verify the user's secret `code` (OTP). As a result, anyone who knew a user's email could reset their password. Additionally, `/try-code` was improperly deleting the secret state (`recuperation`) instead of the final endpoint, meaning the state could not be verified when actually modifying the password.
+**Learning:** Statelessly updating a critical resource (like a password) based on an email address without simultaneously requiring proof of authority (a token or OTP) allows arbitrary users to bypass access controls. It is crucial to verify the token at the point of action, rather than an intermediate validation step, to enforce security.
+**Prevention:** Require authentication tokens or short-lived OTPs in payloads when completing password reset flows. Only invalidate the OTP after the action has successfully completed, not when simply verifying it.

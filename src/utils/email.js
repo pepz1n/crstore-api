@@ -85,7 +85,7 @@ async function send(req, res){
   } catch (error) {
     return res.status(200).send({
       type: 'error',
-      data: error.message
+      message: 'Ops! Ocorreu um erro!'
     })
   }
 }
@@ -101,9 +101,9 @@ const receiveCode = async (req, res) =>{
 
     console.log(code)
     console.log(response.recuperation)
-    if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+    // Sentinel: Require both to be truthy and strictly equal
+    if(response.recuperation && response.recuperation === code){
+      // Sentinel: Do not clear recuperation code here, it is needed for updatePassword
       return res.status(200).send({
         type:"success"
       })
@@ -115,7 +115,7 @@ const receiveCode = async (req, res) =>{
   } catch (error) {
     return res.status(200).send({
       type: 'error',
-      data: error.message
+      message: 'Ops! Ocorreu um erro!'
     })
   }
 }
@@ -123,7 +123,7 @@ const receiveCode = async (req, res) =>{
 const updatePassword = async(req, res) =>{
   try {
    
-    let {newPassword, email} = req.body
+    let {newPassword, email, code} = req.body
     
     
     let user = await User.findOne({
@@ -132,10 +132,18 @@ const updatePassword = async(req, res) =>{
       }
     })
     
-    // console.log(user);
+    // Sentinel: Require valid recuperation code to prevent Broken Access Control
+    if (!user || !user.recuperation || user.recuperation !== code) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Código inválido ou expirado.'
+      });
+    }
+
     console.log(user);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
-    user.token = null
+    user.token = null;
+    user.recuperation = null; // Sentinel: Clear recuperation code after successful reset
     await user.save()
 
     return res.status(200).send({
@@ -146,8 +154,7 @@ const updatePassword = async(req, res) =>{
   }catch (error) {
     return res.status(200).send({
       type: 'error',
-      message: 'Ops! Ocorreu um erro!',
-      data: error
+      message: 'Ops! Ocorreu um erro!'
     });
   }
 }
