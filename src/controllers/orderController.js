@@ -363,7 +363,7 @@ const getOrder = async (req, res) => {
     let { orderId } = req.body
     const authorization = req.headers.authorization;
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = Jwt.decode(token);
+    const decodedToken = Jwt.verify(token, process.env.TOKEN_KEY);
 
     let response = await Order.findOne({
       where: {
@@ -393,7 +393,7 @@ const ordersCatchedByU = async (req, res) => {
   try {
     const authorization = req.headers.authorization;
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = Jwt.decode(token);
+    const decodedToken = Jwt.verify(token, process.env.TOKEN_KEY);
     let orders = await Order.findAll({
       where: {
         idUserDeliver: decodedToken.userId,
@@ -489,7 +489,7 @@ const getAllDelivered = async (req, res) =>{
   try {
     const authorization = req.headers.authorization;
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = Jwt.decode(token);
+    const decodedToken = Jwt.verify(token, process.env.TOKEN_KEY);
     let orders = await Order.findAll({
       where: {
         idUserDeliver: decodedToken.userId,
