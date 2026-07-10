@@ -101,9 +101,7 @@ const receiveCode = async (req, res) =>{
 
     console.log(code)
     console.log(response.recuperation)
-    if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+    if(response.recuperation && code && response.recuperation === code){
       return res.status(200).send({
         type:"success"
       })
@@ -115,7 +113,7 @@ const receiveCode = async (req, res) =>{
   } catch (error) {
     return res.status(200).send({
       type: 'error',
-      data: error.message
+      message: 'Ops! Ocorreu um erro!'
     })
   }
 }
@@ -123,7 +121,7 @@ const receiveCode = async (req, res) =>{
 const updatePassword = async(req, res) =>{
   try {
    
-    let {newPassword, email} = req.body
+    let {newPassword, email, code} = req.body
     
     
     let user = await User.findOne({
@@ -131,11 +129,20 @@ const updatePassword = async(req, res) =>{
         email: email
       }
     })
+
+    if (!user) {
+      return res.status(200).send({ type: 'error', message: 'Account not found' });
+    }
+
+    if (!user.recuperation || !code || user.recuperation !== code) {
+      return res.status(200).send({ type: 'error', message: 'Código inválido' });
+    }
     
     // console.log(user);
     console.log(user);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
     user.token = null
+    user.recuperation = null
     await user.save()
 
     return res.status(200).send({
@@ -146,8 +153,7 @@ const updatePassword = async(req, res) =>{
   }catch (error) {
     return res.status(200).send({
       type: 'error',
-      message: 'Ops! Ocorreu um erro!',
-      data: error
+      message: 'Ops! Ocorreu um erro!'
     });
   }
 }
