@@ -101,9 +101,7 @@ const receiveCode = async (req, res) =>{
 
     console.log(code)
     console.log(response.recuperation)
-    if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+    if(code && response && response.recuperation === code){
       return res.status(200).send({
         type:"success"
       })
@@ -123,7 +121,7 @@ const receiveCode = async (req, res) =>{
 const updatePassword = async(req, res) =>{
   try {
    
-    let {newPassword, email} = req.body
+    let {newPassword, email, code} = req.body
     
     
     let user = await User.findOne({
@@ -132,10 +130,18 @@ const updatePassword = async(req, res) =>{
       }
     })
     
+    if (!user || !code || user.recuperation !== code) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Código de recuperação inválido'
+      });
+    }
+
     // console.log(user);
     console.log(user);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
-    user.token = null
+    user.token = null;
+    user.recuperation = null;
     await user.save()
 
     return res.status(200).send({
