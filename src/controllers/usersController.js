@@ -131,7 +131,7 @@ const register = async (data, res) => {
       name,
       phone,
       passwordHash,
-      role,
+      role: 'customer', // Security Fix: Prevent Mass Assignment of role
       cpf,
       email
     });
@@ -167,12 +167,16 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
-    Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+    // Security Fix: Prevent Mass Assignment by explicitly defining allowed fields
+    const allowedFields = ['username', 'name', 'phone', 'cpf', 'email'];
+    allowedFields.forEach(field => {
+      if (data[field] !== undefined) {
+        response[field] = data[field];
+        if (field === 'username') {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
     await response.save()
