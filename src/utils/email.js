@@ -101,9 +101,8 @@ const receiveCode = async (req, res) =>{
 
     console.log(code)
     console.log(response.recuperation)
-    if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+    if(code && response.recuperation === code){
+      // 🛡️ Sentinel: Do not clear the reset token here, keep it for updatePassword validation
       return res.status(200).send({
         type:"success"
       })
@@ -123,7 +122,7 @@ const receiveCode = async (req, res) =>{
 const updatePassword = async(req, res) =>{
   try {
    
-    let {newPassword, email} = req.body
+    let {newPassword, email, code} = req.body
     
     
     let user = await User.findOne({
@@ -132,10 +131,19 @@ const updatePassword = async(req, res) =>{
       }
     })
     
+    // 🛡️ Sentinel: Strictly verify the reset code before allowing password update
+    if (!user || !code || user.recuperation !== code) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Código inválido ou usuário não encontrado'
+      });
+    }
+
     // console.log(user);
     console.log(user);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
     user.token = null
+    user.recuperation = null; // Clear token after successful update
     await user.save()
 
     return res.status(200).send({
