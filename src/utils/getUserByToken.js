@@ -9,9 +9,11 @@ const getUserByToken = async (authorization) => {
     }
   
     const token = authorization.split(' ')[1] || null;
-    const decodedToken = jwt.decode(token);
-    
-    if (!decodedToken) {
+    let decodedToken;
+    try {
+      // SECURITY: Replaced jwt.decode with jwt.verify to cryptographically validate tokens and prevent forgery
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
       return null;
     }
   
