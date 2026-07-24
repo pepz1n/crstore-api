@@ -148,7 +148,13 @@ const update = async (id, datas, res) => {
       });
     }
 
-    Object.keys(datas).forEach(data => category[data] = datas[data])
+    // SECURITY FIX: Prevent Mass Assignment by explicitly defining allowed fields
+    const allowedFields = ['name'];
+    allowedFields.forEach(field => {
+      if (datas[field] !== undefined) {
+        category[field] = datas[field];
+      }
+    });
 
     await category.save()
 
