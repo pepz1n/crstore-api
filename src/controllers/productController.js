@@ -119,7 +119,13 @@ const update = async (id, datas, res) => {
       });
     }
 
-    Object.keys(datas).forEach(data => response[data] = datas[data])
+    // SECURITY FIX: Prevent Mass Assignment by explicitly defining allowed fields
+    const allowedFields = ['name', 'idCategory', 'price', 'image', 'description'];
+    allowedFields.forEach(field => {
+      if (datas[field] !== undefined) {
+        response[field] = datas[field];
+      }
+    });
 
     await response.save()
 
