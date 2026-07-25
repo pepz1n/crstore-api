@@ -109,7 +109,7 @@ const persist = async (req, res) => {
 
 const register = async (data, res) => {
   try {
-    let { username, name, phone, password, role, cpf,email } = data;
+    let { username, name, phone, password, cpf, email } = data;
 
     let userExists = await User.findOne({
       where: {
@@ -131,7 +131,7 @@ const register = async (data, res) => {
       name,
       phone,
       passwordHash,
-      role,
+      role: 'customer',
       cpf,
       email
     });
@@ -167,12 +167,16 @@ const update = async (id, data, res) => {
     console.log(Object.keys(data));
     console.log(data);
     let usernameForget = false;
-    Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+
+    const allowedFields = ['name', 'phone', 'cpf', 'email', 'username'];
+    Object.keys(data).forEach(key => {
+      if (allowedFields.includes(key)) {
+        response[key] = data[key];
+        if (key === "username") {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
     await response.save()
