@@ -148,7 +148,12 @@ const update = async (id, datas, res) => {
       });
     }
 
-    Object.keys(datas).forEach(data => category[data] = datas[data])
+    const allowedFields = ['name'];
+    Object.keys(datas).forEach(data => {
+      if (allowedFields.includes(data)) {
+        category[data] = datas[data];
+      }
+    });
 
     await category.save()
 

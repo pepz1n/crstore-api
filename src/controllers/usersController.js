@@ -164,15 +164,16 @@ const update = async (id, data, res) => {
         message: `Não foi encontrado categorias com o id ${id}`
       });
     }
-    console.log(Object.keys(data));
-    console.log(data);
     let usernameForget = false;
+    const allowedFields = ['username', 'name', 'phone', 'cpf', 'email'];
     Object.keys(data).forEach(datas => {
-      response[datas] = data[datas]
-      if (datas == "username") {
-        usernameForget = true
+      if (allowedFields.includes(datas)) {
+        response[datas] = data[datas];
+        if (datas === "username") {
+          usernameForget = true;
+        }
       }
-    })
+    });
     
     // console.log(response);
     await response.save()
