@@ -4,7 +4,17 @@ export default async (req, res, next) =>{
   try {
     const authorization = req.headers.authorization
     const token = authorization.split(' ')[1] || null
-    const decodedToken = jwt.decode(token);
+    let decodedToken;
+    try {
+      // 🛡️ Sentinel: Use jwt.verify instead of jwt.decode to securely validate the cryptographic signature.
+      decodedToken = jwt.verify(token, process.env.TOKEN_KEY);
+    } catch (err) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Ops! ocorreu um erro',
+        data: 'Invalid token'
+      })
+    }
 
     if(decodedToken.role != "admin"){
       return res.status(200).send({
@@ -15,10 +25,11 @@ export default async (req, res, next) =>{
     
     next()
   } catch (error) {
+    // 🛡️ Sentinel: Fail securely and do not leak specific error details
     return res.status(200).send({
       type: 'error',
       message: 'Ops! ocorreu um erro',
-      data: error.message
+      data: 'An error occurred'
     })
   }
 }
