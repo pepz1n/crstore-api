@@ -99,15 +99,15 @@ const receiveCode = async (req, res) =>{
       }
     })
 
-    console.log(code)
-    console.log(response.recuperation)
-    if(response.recuperation == code){
-      response.recuperation = null
-      await response.save()
+    if (!response) {
+      return res.status(200).send({ type: "error" })
+    }
+
+    if (code && response.recuperation === code) {
       return res.status(200).send({
         type:"success"
       })
-    }else{
+    } else {
       return res.status(200).send({
         type:"error"
       })
@@ -115,16 +115,15 @@ const receiveCode = async (req, res) =>{
   } catch (error) {
     return res.status(200).send({
       type: 'error',
-      data: error.message
+      message: 'Ocorreu um erro!'
     })
   }
 }
 
 const updatePassword = async(req, res) =>{
   try {
-   
-    let {newPassword, email} = req.body
-    
+    // Added strict token verification to prevent Broken Access Control
+    let {newPassword, email, code} = req.body
     
     let user = await User.findOne({
       where: {
@@ -132,10 +131,16 @@ const updatePassword = async(req, res) =>{
       }
     })
     
-    // console.log(user);
-    console.log(user);
+    if (!user || !code || user.recuperation !== code) {
+      return res.status(200).send({
+        type: 'error',
+        message: 'Código inválido ou expirado!'
+      });
+    }
+
     user.passwordHash = await bcrypt.hash(newPassword, 10);
-    user.token = null
+    user.token = null;
+    user.recuperation = null; // Clear single-use reset token
     await user.save()
 
     return res.status(200).send({
@@ -146,8 +151,7 @@ const updatePassword = async(req, res) =>{
   }catch (error) {
     return res.status(200).send({
       type: 'error',
-      message: 'Ops! Ocorreu um erro!',
-      data: error
+      message: 'Ops! Ocorreu um erro!'
     });
   }
 }
